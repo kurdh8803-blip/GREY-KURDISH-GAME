@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پلاتفۆرمی شاهانەی یارییەکان - Premium Lobby</title>
+    <style>
+        :root {
+            --bg-dark: #0a0414;
+            --purple-main: #4a0e6d;
+            --purple-light: #b026ff;
+            --glass: rgba(255, 255, 255, 0.05);
+            --imposter-red: #ff1744;
+            --bomber-red: #ff1744;
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --gold: #ffea00;
+            --neon-purple: #e040fb; 
+            --neon-green: #00e676;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background: linear-gradient(-45deg, #05020a, #140b24, #3a005c, #0a0014);
+            background-size: 400% 400%;
+            animation: gradientMove 8s ease infinite;
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            color: white; overflow: hidden;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 95%; max-width: 460px; background: var(--glass); backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 30px; padding: 30px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--glass-border); text-align: center; position: relative;
+            min-height: 660px; display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        .page { display: none; animation: fadeIn 0.4s ease-out; height: 100%; }
+        .active { display: flex !important; flex-direction: column; justify-content: space-between; height: 100%; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .imposter-text { color: var(--imposter-red); text-shadow: 0 0 20px var(--imposter-red); font-family: 'Arial Black', sans-serif; text-transform: uppercase; font-weight: 900; }
+        .bomber-text { color: var(--bomber-red); text-shadow: 0 0 20px var(--bomber-red); font-family: 'Arial Black', sans-serif; text-transform: uppercase; font-weight: 900; }
+        .neon-text { color: var(--neon-purple); text-shadow: 0 0 15px var(--neon-purple); }
+
+        .btn-main {
+            background: linear-gradient(45deg, var(--purple-main), var(--purple-light));
+            border: 1px solid rgba(255,255,255,0.2); padding: 18px; color: white; border-radius: 16px;
+            cursor: pointer; font-weight: bold; width: 100%; transition: 0.3s; font-size: 18px;
+            margin-top: 12px; letter-spacing: 0.5px;
+            box-shadow: 0 6px 20px rgba(176, 38, 255, 0.3);
+        }
+        .btn-main:hover { background: linear-gradient(45deg, var(--purple-light), #d580ff); box-shadow: 0 6px 25px rgba(176, 38, 255, 0.5); }
+        .btn-main:active { transform: scale(0.95); }
+        .btn-score { background: linear-gradient(45deg, #2e7d32, var(--neon-green)); margin-top: 5px; font-size: 15px; padding: 14px; box-shadow: 0 4px 15px rgba(0,230,118,0.2); }
+
+        input, select { 
+            width: 100%; padding: 15px; border-radius: 14px; 
+            border: 1px solid var(--glass-border); background: rgba(0, 0, 0, 0.6); 
+            color: white; outline: none; margin: 10px 0; font-weight: bold; font-size: 15px;
+            transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--neon-purple); box-shadow: 0 0 15px rgba(224, 64, 251, 0.2); }
+        option { background: #0a0414; color: white; }
+
+        .section-title {
+            margin: 22px 0 12px 0; font-size: 15px;
+            padding: 0 10px; color: var(--neon-purple); font-weight: bold; letter-spacing: 0.5px;
+        }
+        body[dir="rtl"] .section-title { text-align: right; border-right: 4px solid var(--neon-purple); border-left: none; }
+        body[dir="ltr"] .section-title { text-align: left; border-left: 4px solid var(--neon-purple); border-right: none; }
+
+        .grid-games { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 10px; }
+        
+        .game-card {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border);
+            padding: 24px 20px; border-radius: 18px; cursor: pointer; font-weight: bold;
+            transition: 0.3s; font-size: 17px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        body[dir="rtl"] .game-card { text-align: right; flex-direction: row; }
+        body[dir="ltr"] .game-card { text-align: left; flex-direction: row-reverse; }
+        .game-card:hover { background: rgba(176, 38, 255, 0.15); border-color: var(--purple-light); box-shadow: 0 0 20px rgba(176, 38, 255, 0.2); }
+        .game-card:active { transform: scale(0.96); }
+
+        .profile-panel {
+            background: rgba(0, 0, 0, 0.5); border: 1px solid var(--glass-border);
+            padding: 16px; border-radius: 18px; margin-top: 15px;
+            box-shadow: inset 0 0 15px rgba(255,255,255,0.02);
+        }
+        body[dir="rtl"] .profile-panel { text-align: right; }
+        body[dir="ltr"] .profile-panel { text-align: left; }
+        .profile-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 15px; }
+
+        .names-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 140px; overflow-y: auto; padding: 5px; }
+        .name-tag { 
+            background: rgba(0, 0, 0, 0.4); padding: 10px 15px; border-radius: 14px; 
+            font-size: 15px; border: 1px solid var(--glass-border); display: flex; 
+            align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .score-controls { display: flex; align-items: center; gap: 6px; }
+        .btn-mini { width: 30px; height: 30px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; color: white; font-size: 16px; }
+        .btn-plus { background: #2e7d32; }
+        .btn-minus { background: #c62828; }
+        .score-badge { background: var(--gold); color: black; border-radius: 8px; padding: 4px 12px; font-weight: bold; min-width: 35px; text-align: center; }
+        
+        .remove-btn { color: #ff1744; cursor: pointer; font-weight: bold; font-size: 22px; transition: 0.2s; }
+        body[dir="rtl"] .remove-btn { margin-left: 10px; margin-right: 0; }
+        body[dir="ltr"] .remove-btn { margin-right: 10px; margin-left: 0; }
+        .remove-btn:hover { color: #ff5252; }
+
+        .grid-7, .grid-categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 15px 0; }
+        .category-item { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); padding: 14px 4px; border-radius: 12px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.3s; text-align: center; }
+        .category-item:hover { background: rgba(255,255,255,0.1); }
+        .category-item.selected { background: var(--purple-light); box-shadow: 0 0 15px var(--purple-light); border-color: white; }
+
+        .mode-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 15px 0; }
+        .btn-mode {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border);
+            color: white; padding: 12px 4px; border-radius: 12px; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.3s;
+        }
+        .btn-mode.selected {
+            background: var(--bomber-red); border-color: white; box-shadow: 0 0 15px var(--bomber-red);
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.95); color: #0a0414; padding: 55px 20px;
+            border-radius: 24px; margin: 20px 0; font-size: 24px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .role-revealed { background: linear-gradient(135deg, #4a0e6d, var(--purple-light)) !important; color: white !important; }
+        .timer-display { font-size: 55px; font-weight: bold; margin: 15px 0; text-shadow: 0 0 25px var(--purple-light); font-family: monospace; }
+        .help-box { background: rgba(0, 0, 0, 0.4); border: 1px dashed var(--imposter-red); padding: 12px; border-radius: 12px; margin-top: 12px; font-size: 14px; }
+
+        .bomb-container { position: relative; width: 140px; height: 140px; margin: 35px auto; }
+        .bomb-icon { font-size: 95px; animation: pulseBomb 0.5s infinite alternate; display: inline-block; filter: drop-shadow(0 0 10px rgba(255,23,68,0.3)); }
+        
+        @keyframes pulseBomb {
+            from { transform: scale(1); filter: drop-shadow(0 0 5px rgba(255,23,68,0.4)); }
+            to { transform: scale(1.15); filter: drop-shadow(0 0 30px var(--bomber-red)); }
+        }
+
+        .shake-effect { animation: screenShake 0.15s infinite; }
+        @keyframes screenShake {
+            0% { transform: translate(2px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(0px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(2px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(2px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .condition-card {
+            background: rgba(255, 255, 255, 0.95); color: #0a0414; padding: 30px 15px;
+            border-radius: 20px; margin: 15px 0; font-size: 20px; font-weight: bold;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4); line-height: 1.6;
+        }
+
+        .alive-list { font-size: 15px; color: var(--neon-purple); margin-top: 5px; text-align: center; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; font-weight: bold; border: 1px solid rgba(224, 64, 251, 0.1); }
+        .error-msg { color: #ff1744; font-size: 14px; font-weight: bold; margin-top: 6px; display: none; text-shadow: 0 0 8px rgba(255,23,68,0.4); }
+        
+        body[dir="rtl"] .title-label { text-align: right; }
+        body[dir="ltr"] .title-label { text-align: left; }
+
+        .elimination-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; max-height: 180px; overflow-y: auto; padding: 5px; }
+        .elimination-btn {
+            background: rgba(255, 23, 68, 0.1); border: 1px solid rgba(255, 23, 68, 0.3);
+            color: white; padding: 16px; border-radius: 14px; cursor: pointer; font-weight: bold;
+            font-size: 16px; transition: 0.2s; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .elimination-btn:hover { background: var(--bomber-red); border-color: white; box-shadow: 0 6px 20px rgba(255,23,68,0.4); }
+
+        .grey-footer { font-size: 14px; letter-spacing: 2px; margin-top: 15px; opacity: 0.5; animation: pulseGrey 3s infinite; font-weight: bold; }
+        @keyframes pulseGrey { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); color: var(--purple-light); } }
+
+        /* ستایلی نیشاندەری دۆخی هێڵ */
+        .offline-badge {
+            background: rgba(255, 23, 68, 0.2);
+            border: 1px solid #ff1744;
+            color: #ff1744;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            display: none;
+            font-weight: bold;
+        }
+        body[dir="ltr"] .offline-badge { left: auto; right: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+    <div class="offline-badge" id="offlineBadge">بێ هێڵ (Offline)</div>
+    
+    <div id="page-register" class="page active">
+        <div>
+            <h1 style="font-size: 2.3rem; margin-top: 40px; letter-spacing: 0.5px;">بۆردی شاهانەی<br><span class="imposter-text">یارییەکان</span></h1>
+            <div style="margin-top: 50px;" class="title-label">
+                <label style="font-size: 15px; font-weight: bold; color: var(--neon-purple);" id="t-reg-label">ناوەکەت بنووسە بۆ بەردەوامبوون:</label>
+                <input type="text" id="username" placeholder="بۆ نموونە: Rasha">
+            </div>
+        </div>
+        <div style="margin-bottom: 20px;"><button class="btn-main" onclick="registerUser()" id="t-btn-login">چوونە ژوورەوە</button></div>
+    </div>
+
+    <div id="page-language" class="page">
+        <div>
+            <h3 style="margin-top: 30px; font-size: 20px;" id="t-lang-title">زمان هەڵبژێره / Select Language</h3>
+            <select id="lang-select" onchange="changeLanguage()" style="margin-top: 50px;">
+                <option value="ku">کوردی</option>
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 20px;"><button class="btn-main" onclick="goToLobby()" id="t-btn-next">بەردەوامبوون ➔</button></div>
+    </div>
+
+    <div id="page-lobby" class="page">
+        <div>
+            <h2 id="t-lobby" style="margin-top: 10px; font-size: 22px;">هۆڵی یارییە چالاستانەکان</h2>
+            
+            <div class="section-title" id="t-sec-multi">یارییە بەکۆمەڵەکان</div>
+            <div class="grid-games">
+                <div class="game-card" onclick="openImposterGame()">
+                    <span id="t-game-imp">یاری ئیمپۆستەر Pro Edition</span>
+                    <span style="color: var(--purple-light); font-weight: 900;">➔</span>
+                </div>
+                <div class="game-card" onclick="openBomberGameLobby()">
+                    <span id="t-game-bomb">مەیدانی بۆمبەر Bomber Arena</span>
+                    <span style="color: var(--bomber-red); font-weight: 900;">➔</span>
+                </div>
+            </div>
+            
+            <button class="btn-main" onclick="navigate('page-language')" style="background:none; font-size:14px; margin-top:15px; border:none; box-shadow:none; color:var(--neon-purple);" id="t-btn-back-lang">⬅ گۆڕینی زمان</button>
+        </div>
+
+        <div class="profile-panel">
+            <div class="profile-row">
+                <span id="t-prof-user">ناوی یاریزان:</span>
+                <span id="prof-name" style="font-weight:bold; color: var(--neon-purple);">-</span>
+            </div>
+            <div class="profile-row">
+                <span id="t-prof-points">کۆی گشتی خاڵەکان:</span>
+                <span id="prof-score" style="color: var(--neon-green); font-weight: bold;">0 خاڵ</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="imposter-page1" class="page">
+        <h1 style="font-size: 2.3rem; margin-top: 40px;">بەخێر بێی بۆ یاری <br><span class="imposter-text">IMPOSTER</span></h1>
+        <div>
+            <button class="btn-main" onclick="nextImposterPage(2)">دەستپێکردن</button>
+            <button class="btn-main" onclick="goToLobby()" style="background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); margin-top:12px; box-shadow: none;">گەڕانەوە بۆ لۆبی</button>
+        </div>
+    </div>
+
+    <div id="imposter-page2" class="page">
+        <div>
+            <h3 style="font-size: 18px;"><b>ڕێکخستنی یاریزانەکان</b></h3>
+            <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 18px; margin: 8px 0; border: 1px solid var(--glass-border);">
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="nameInput" placeholder="ناوی یاریزان...">
+                    <button onclick="addPlayerName()" style="width:60px; border-radius:12px; border:none; background:var(--purple-light); color:white; cursor:pointer; font-weight: bold; font-size: 22px;">+</button>
+                </div>
+                <div id="namesContainer" class="names-grid"></div>
+            </div>
+            
+            <div class="grid-7" id="categoryGrid">
+                <div class="category-item" data-cat="کار" onclick="toggleCat(this)">کار</div>
+                <div class="category-item" data-cat="خواردن" onclick="toggleCat(this)">خواردن</div>
+                <div class="category-item" data-cat="کەلوپەل" onclick="toggleCat(this)">کەلوپەل</div>
+                <div class="category-item" data-cat="ئاژەڵ" onclick="toggleCat(this)">ئاژەڵ</div>
+                <div class="category-item" data-cat="شار" onclick="toggleCat(this)">شار</div>
+                <div class="category-item" data-cat="ئەپەکان" onclick="toggleCat(this)">ئەپەکان</div>
+                <div class="category-item" data-cat="ئامێرەکان" onclick="toggleCat(this)">ئامێرەکان</div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;"><label style="font-size: 12px; font-weight: bold; color: var(--neon-purple);">کات (چرکە)</label><input type="number" id="gameTime" value="60"></div>
+                <div style="flex: 1;"><label style="font-size: 12px; font-weight: bold; color: var(--imposter-red);">Imposter</label><input type="number" id="imposterCount" value="1"></div>
+            </div>
+        </div>
+        <div>
+            <button class="btn-main" onclick="startImposterGameLogic()">دەستپێکردنی گەڕ</button>
+            <button class="btn-main" onclick="goToLobby()" style="background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); margin-top:8px; box-shadow: none; font-size: 14px; padding: 12px;">گەڕانەوە بۆ لۆبی</button>
+        </div>
+    </div>
+
+    <div id="imposter-page3" class="page">
+        <h2 id="currentPlayerName" style="color: var(--purple-light); font-size: 24px;">ناو</h2>
+        <div class="role-card" id="roleCard" onclick="revealRole()">بۆ بینینی ڕۆڵەکەت کلیک بکە</div>
+        <div id="imposterHelp" class="help-box" style="display:none;">
+            <b style="color:var(--imposter-red)">یارمەتی:</b> تۆ ئیمپۆستەریت! هەوڵبدە وشەی گشتی بەکاربهێنیت.
+        </div>
+        <button class="btn-main" id="nextTurnBtn" style="display:none; margin-top: 20px;" onclick="nextTurn()">کەسی دواتر</button>
+    </div>
+
+    <div id="imposter-page4" class="page">
+        <h2><b>کاتی گفتوگۆ</b></h2>
+        <div class="timer-display" id="timerValue">00:00</div>
+        <div>
+            <button class="btn-main" onclick="stopTimerAndGoToTimeout()">تەواو بوو</button>
+            <button class="btn-main" onclick="goToLobbyWithTimerReset()" style="background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); margin-top:8px; box-shadow: none; font-size: 14px; padding: 12px;">کۆتاییهێنان و لۆبی</button>
+        </div>
+    </div>
+
+    <div id="imposter-pageTimeOut" class="page">
+        <h1 class="imposter-text" style="font-size: 3.5rem; margin-top: 40px;">STOP</h1>
+        <button class="btn-main" onclick="finishGame()">ئاشکراکردن</button>
+    </div>
+
+    <div id="imposter-page5" class="page">
+        <div>
+            <h2><b>ئەنجامی گەڕ</b></h2>
+            <div style="background: rgba(0,0,0,0.4); padding: 25px; border-radius: 22px; border: 1px solid var(--glass-border); margin: 15px 0;">
+                <p style="font-size: 18px; margin-bottom: 8px;">وشەکە: <b style="color:var(--purple-light);" id="finalWord">...</b></p>
+                <p style="font-size: 18px;">ئیمپۆستەر: <b class="imposter-text" id="finalImposters">...</b></p>
+            </div>
+            
+            <p style="font-size: 15px; margin-bottom: 8px; font-weight: bold;">کێ بردیەوە?</p>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-main btn-score" onclick="updateImposterScore('citizens')">گرووپ (١ خاڵ)</button>
+                <button class="btn-main btn-score" style="background: linear-gradient(45deg, #c62828, var(--imposter-red)); box-shadow: 0 4px 15px rgba(255,23,68,0.2);" onclick="updateImposterScore('imposters')">ئیمپۆستەر (٣ خاڵ)</button>
+            </div>
+        </div>
+        <div>
+            <button class="btn-main" onclick="resetToSetup()">گەڕی نوێ</button>
+            <button class="btn-main" onclick="goToLobby()" style="background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); margin-top:8px; box-shadow: none; font-size: 14px; padding: 12px;">گەڕانەوە بۆ لۆبی</button>
+        </div>
+    </div>
+
+    <div id="bomber-page-setup" class="page">
+        <div>
+            <h1 style="font-size: 2.3rem; margin-top: 15px;">مەیدانی <span class="bomber-text">BOMBER</span></h1>
+            
+            <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 18px; margin-top: 15px; border: 1px solid var(--glass-border);">
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="playerNameInput" placeholder="ناوی یاریزان بنووسە...">
+                    <button onclick="addPlayerBomber()" style="width:60px; border-radius:12px; border:none; background:var(--purple-light); color:white; cursor:pointer; font-weight:bold; font-size:22px;">+</button>
+                </div>
+                <div id="setup-error" class="error-msg">ئاگاداری</div>
+                <div id="playersList" class="names-grid"></div>
+            </div>
+
+            <div class="title-label" style="margin-top: 15px; font-size: 14px; color: var(--neon-purple); font-weight: bold; padding: 0 8px;" id="t-bomb-cat-title">جۆری بابەت و وشەکان:</div>
+            <div class="grid-categories">
+                <div class="category-item" data-cat="میوە" onclick="toggleCategoryBomber(this)">میوەکان</div>
+                <div class="category-item" data-cat="سەیارە" onclick="toggleCategoryBomber(this)">سەیارەکان</div>
+                <div class="category-item" data-cat="شار" onclick="toggleCategoryBomber(this)">شارەکان</div>
+                <div class="category-item" data-cat="ئاژەڵ" onclick="toggleCategoryBomber(this)">ئاژەڵەکان</div>
+                <div class="category-item" data-cat="کەلوپەل" onclick="toggleCategoryBomber(this)">کەلوپەل</div>
+                <div class="category-item" data-cat="پیتەکان" onclick="toggleCategoryBomber(this)">مەرجی پیت</div>
+            </div>
+
+            <div class="title-label" style="margin-top: 8px; font-size: 14px; color: var(--neon-purple); font-weight: bold; padding: 0 8px;" id="t-bomb-mode-title">مۆدی تەقینەوەی کات:</div>
+            <div class="mode-container">
+                <button class="btn-mode" id="mode-random" onclick="selectModeBomber('random')">بە شێوەی ڕاندۆم</button>
+                <button class="btn-mode" id="mode-fixed1" onclick="selectModeBomber('fixed1')">کاتی کورت (30سانیە)</button>
+                <button class="btn-mode" id="mode-fixed2" onclick="selectModeBomber('fixed2')">کاتی درێژ (60سانیە)</button>
+            </div>
+        </div>
+
+        <div>
+            <button class="btn-main" onclick="startBomberGameLogic()">چوونە ژوورەوە و دەستپێکردن</button>
+            <button class="btn-main" onclick="goToLobby()" style="background: rgba(255, 255, 255, 0.05); margin-top: 8px; border: 1px solid var(--glass-border); font-size: 14px; padding: 12px; box-shadow: none;">گەڕانەوە بۆ لۆبی</button>
+        </div>
+    </div>
+
+    <div id="bomber-page-arena" class="page">
+        <div>
+            <div class="bomb-container">
+                <span class="bomb-icon" id="bombIcon">💣</span>
+            </div>
+
+            <div class="condition-card" id="conditionDisplay">
+                باردەکرێت...
+            </div>
+
+            <div class="alive-list">
+                یاریزانە ماوەکان: <span id="aliveCount">0</span> کەس
+            </div>
+        </div>
+
+        <div>
+            <button class="btn-main" onclick="passBomb()" style="background: linear-gradient(45deg, #2e7d32, var(--neon-green)); font-size: 19px; padding: 18px; box-shadow: 0 6px 20px rgba(0,230,118,0.3);">پاسدانی بۆمبەکە (کەسی دواتر) ➔</button>
+            <button class="btn-main" onclick="exitBomberGame()" style="background: rgba(255, 255, 255, 0.05); margin-top: 10px; border: 1px solid var(--glass-border); font-size: 14px; padding: 12px; box-shadow: none;">جێهێشتنی یاری</button>
+        </div>
+    </div>
+
+    <div id="bomber-page-explosion" class="page">
+        <div style="margin-top: 30px;">
+            <h1 class="bomber-text" style="font-size: 3.5rem; letter-spacing: 2px;">BOOM!</h1>
+            <div style="font-size: 65px; margin: 15px 0; text-shadow: 0 0 20px var(--bomber-red);">💥</div>
+            <h3 id="explosionTitle" style="color: white; font-weight: bold; font-size: 18px;">بۆمبەکە تەقییەوە! کێ دەر دەکەیت؟</h3>
+            
+            <div id="eliminationListContainer" class="elimination-grid"></div>
+        </div>
+        <div>
+            <button class="btn-main" id="explosionActionBtn" onclick="exitBomberGame()" style="background: rgba(255,255,255,0.1); padding: 15px; font-size: 16px; display:none;">گەڕانەوە بۆ سەرەتا 🔄</button>
+        </div>
+    </div>
+
+    <div class="grey-footer"><b>Grey</b></div>
+</div>
+
+<script>
+    const langData = {
+        ku: { 
+            reg_label: "ناوەکەت بنووسە بۆ بەردەوامبوون:", btn_login: "چوونە ژوورەوە",
+            lang_title: "زمان هەڵبژێره", btn_next: "بەردەوامبوون ➔", lobby: "هۆڵی یارییە چالاستانەکان", 
+            sec_multi: "یارییە بەکۆمەڵەکان", btn_back_lang: "⬅ گۆڕینی زمان", dir: "rtl",
+            prof_user: "ناوی یاریزان:", prof_points: "کۆی گشتی خاڵەکان:",
+            game_imp: "یاری ئیمپۆستەر Pro Edition", game_bomb: "مەیدانی بۆمبەر Bomber Arena",
+            bomb_cat: "جۆری بابەت و وشەکان:", bomb_mode: "مۆدی تەقینەوەی کات:"
+        },
+        ar: { 
+            reg_label: "أدخل اسمك للمتابعة:", btn_login: "تسجيل الدخول",
+            lang_title: "اختر اللغة", btn_next: "المتابعة ➔", lobby: "صالة الألعاب النشطة", 
+            sec_multi: "الألعاب الجماعية", btn_back_lang: "⬅ تغيير اللغة", dir: "rtl",
+            prof_user: "اسم اللاعب:", prof_points: "إجمالي النقاط:",
+            game_imp: "لعبة الإمبوستر Pro Edition", game_bomb: "ساحة القنابل Bomber Arena",
+            bomb_cat: "نوع الموضوع والكلمات:", bomb_mode: "وضع توقيت الانفجار:"
+        },
+        en: { 
+            reg_label: "Enter your name to continue:", btn_login: "Login",
+            lang_title: "Select Language", btn_next: "Continue ➔", lobby: "Active Game Lobby", 
+            sec_multi: "Multiplayer Games", btn_back_lang: "⬅ Change Language", dir: "ltr",
+            prof_user: "Player Name:", prof_points: "Total Points:",
+            game_imp: "Imposter Game Pro Edition", game_bomb: "Bomber Arena Game",
+            bomb_cat: "Topics & Categories:", bomb_mode: "Bomb Timer Mode:"
+        }
+    };
+
+    let currentLanguage = 'ku';
+    let playerUsername = "Rasha";
+    let globalScore = 0;
+
+    function navigate(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById(pageId);
+        if (target) target.classList.add('active');
+    }
+
+    function registerUser() {
+        let nameInput = document.getElementById('username').value.trim();
+        if (nameInput === "") { alert("تکایە ناوەکەت بنووسە!"); return; }
+        playerUsername = nameInput;
+        updateLobbyUI();
+        navigate('page-language');
+    }
+
+    function changeLanguage() {
+        currentLanguage = document.getElementById('lang-select').value;
+        let lang = langData[currentLanguage];
+        document.body.dir = lang.dir;
+        
+        document.getElementById('t-reg-label').innerText = lang.reg_label;
+        document.getElementById('t-btn-login').innerText = lang.btn_login;
+        document.getElementById('t-lang-title').innerText = lang.lang_title;
+        document.getElementById('t-btn-next').innerText = lang.btn_next;
+        document.getElementById('t-lobby').innerText = lang.lobby;
+        document.getElementById('t-sec-multi').innerText = lang.sec_multi;
+        document.getElementById('t-btn-back-lang').innerText = lang.btn_back_lang;
+        document.getElementById('t-prof-user').innerText = lang.prof_user;
+        document.getElementById('t-prof-points').innerText = lang.prof_points;
+        document.getElementById('t-game-imp').innerText = lang.game_imp;
+        document.getElementById('t-game-bomb').innerText = lang.game_bomb;
+        document.getElementById('t-bomb-cat-title').innerText = lang.bomb_cat;
+        document.getElementById('t-bomb-mode-title').innerText = lang.bomb_mode;
+    }
+
+    function updateLobbyUI() {
+        document.getElementById('prof-name').innerText = playerUsername;
+        document.getElementById('prof-score').innerText = globalScore + " خاڵ";
+    }
+
+    function goToLobby() {
+        updateLobbyUI();
+        navigate('page-lobby');
+    }
+
+    function goToLobbyWithTimerReset() {
+        if(timerInterval) clearInterval(timerInterval);
+        goToLobby();
+    }
+
+    // ================= لۆژیکی یاری ئیمپۆستەر =================
+    function openImposterGame() {
+        navigate('imposter-page1');
+    }
+
+    function nextImposterPage(p) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        let target = document.getElementById('imposter-page' + p);
+        if(p === 'TimeOut') target = document.getElementById('imposter-pageTimeOut');
+        target.classList.add('active');
+    }
+
+    let players = []; 
+    let selectedCategories = [];
+    
+    const gameData = {
+        "کار": ["پزیشک", "ئەندازیار", "مامۆستا", "پۆلیس", "جوتیار", "سەرتاش", "وێنەگر", "نانەوا", "فڕۆکەوان", "دادوەر", "شۆفێر", "گەشتیار", "نەخۆشەوان", "دیزاینەر", "بەرنامەساز", "پارێزەر", "نووسەر", "مەلەوان", "مۆسیقاژەن", "گۆرانیبێژ", "ئەکتەر", "ژمێریار", "ئاگرکوژێنەوە", "میکانیک", "کارەبایی", "خەیات", "بازرگان"],
+        "خواردن": ["پیتزا", "کباب", "دۆڵمە", "بەرگر", "برنج", "شێلم", "شۆربا", "مریشک", "ماسی", "یاپراخ", "قۆزی", "شاورما", "فەلافل", "سەڵاتە", "ماست", "پەنیر", "هێلکە", "کەمەر", "هەنگوین", "فستق", "بادەم", "کێک", "دۆنات", "بسکیت", "چپس", "زەیتوون", "خورما"],
+        "کەلوپەل": ["قەڵەم", "مۆبایل", "کۆمپیوتەر", "سەعات", "کورسی", "تەلەفزیۆن", "چەتر", "کلیل", "جام", "گوێگرە", "مێز", "پەردە", "دولاب", "کتێب", "دەفتەر", "جانتا", "پێنووس", "ڕاستە", "پەرداخ", "کەوچک", "چەتاڵ", "قاپ", "مەقەس", "شانە", "ئاوێنە", "خاولی", "بالیف"],
+        "ئاژەڵ": ["شێر", "پشیلە", "فیل", "ئەسپ", "سەگ", "ورچ", "کەروێشک", "مەیمون", "گورگ", "کیسەڵ", "کۆتر", "هەڵۆ", "مار", "دووپشک", "مانگا", "مەڕ", "چیتە", "پلنگ", "کەنگەر", "دۆلفین", "نەهەنگ", "مراوی", "مریشک"],
+        "شار": ["هەولێر", "سلێمانی", "دۆهۆک", "کەرکوک", "هەڵەبجە", "بەغداد", "لەندەن", "پاریس", "ئیستانبوڵ", "بەرلین", "تاران", "دوبای", "قاهیرە", "ڕۆما", "مەدرید", "تۆکیۆ", "واشنتۆن", "نیویۆرک", "بەیروت", "عەمان", "مەککە", "مۆسکۆ", "ئەمستەردام", "ڤیەنا", "ئەنکەرە"],
+        "ئەپەکان": ["ئینستاگرام", "فەیسبووک", "تیکتۆک", "سناپچات", "واتسئەپ", "تێلیگرام", "یوتیوب", "نێتفلێکس", "پێباک", "پوبجی", "سپۆتیفای", "گوگڵ", "جیمەیڵ", "ماپس", "فۆتۆشۆپ", "کاپکەت", "لایترووم", "تویتەر", "پینترێست", "دیسکۆرد", "زۆم", "ئەمازۆن"],
+        "ئامێرەکان": ["ئایفۆن", "سامسۆنگ", "ئایپاد", "لاپتۆپ", "پلەیستەیشن", "ئێکس بۆکس", "ئێڕپۆد", "ماوس", "کیبۆرد", "مۆنیتۆر", "پرینتەر", "ڕاوتەر", "پاوەربانک", "کامێرا", "تەلەسکۆپ", "سپیکەر", "پڕۆجێکتەر", "هارد دیسک", "ساردکەرەوە", "مایکرۆوەیڤ", "خەڵاتە", "مەکینەی قاوە"]
+    };
+
+    let secretWord = "", imposters = [], turnIndex = 0, isRevealed = false, timerInterval;
+
+    function addPlayerName() {
+        const input = document.getElementById('nameInput');
+        const name = input.value.trim();
+        if (name && players.length < 12) {
+            players.push({ name: name, score: 0 });
+            renderNames();
+            input.value = "";
+        }
+    }
+
+    function renderNames() {
+        const container = document.getElementById('namesContainer');
+        container.innerHTML = players.map((p, index) => `
+            <div class="name-tag">
+                <div style="display:flex; align-items:center;">
+                    <span class="remove-btn" onclick="removeName(${index})">×</span>
+                    <b>${p.name}</b>
+                </div>
+                <div class="score-controls">
+                    <button class="btn-mini btn-minus" onclick="manualScore(${index}, -1)">-</button>
+                    <span class="score-badge">${p.score}</span>
+                    <button class="btn-mini btn-plus" onclick="manualScore(${index}, 1)">+</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function manualScore(index, val) {
+        players[index].score += val;
+        if(players[index].score < 0) players[index].score = 0;
+        renderNames();
+    }
+
+    function removeName(index) { players.splice(index, 1); renderNames(); }
+
+    function toggleCat(el) {
+        const cat = el.getAttribute('data-cat');
+        if (selectedCategories.includes(cat)) {
+            selectedCategories = selectedCategories.filter(c => c !== cat);
+            el.classList.remove('selected');
+        } else {
+            selectedCategories.push(cat);
+            el.classList.add('selected');
+        }
+    }
+
+    function startImposterGameLogic() {
+        if (players.length < 3) return alert("لایەنی کەم ٣ یاریزان پێویستە");
+        if (selectedCategories.length === 0) return alert("لایەنی کەم بەشێک هەڵبژێرە");
+
+        let allWords = [];
+        selectedCategories.forEach(cat => {
+            allWords = allWords.concat(gameData[cat]);
+        });
+        
+        secretWord = allWords[Math.floor(Math.random() * allWords.length)];
+        
+        let count = Math.min(parseInt(document.getElementById('imposterCount').value) || 1, players.length - 2);
+        imposters = [];
+        
+        let tempPlayers = [...players];
+        for(let i=0; i<count; i++) {
+            let idx = Math.floor(Math.random() * tempPlayers.length);
+            imposters.push(tempPlayers.splice(idx, 1)[0].name);
+        }
+        
+        turnIndex = 0;
+        showTurn();
+        nextImposterPage(3);
+    }
+
+    function showTurn() {
+        isRevealed = false;
+        document.getElementById('currentPlayerName').innerText = players[turnIndex].name;
+        const card = document.getElementById('roleCard');
+        card.classList.remove('role-revealed');
+        card.innerText = "بۆ بینینی ڕۆڵەکەت کلیک بکە";
+        document.getElementById('imposterHelp').style.display = "none";
+        document.getElementById('nextTurnBtn').style.display = "none";
+    }
+
+    function revealRole() {
+        if (isRevealed) return;
+        const card = document.getElementById('roleCard');
+        card.classList.add('role-revealed');
+        if (imposters.includes(players[turnIndex].name)) {
+            card.innerText = "تۆ IMPOSTER یت!";
+            document.getElementById('imposterHelp').style.display = "block";
+        } else {
+            card.innerText = "وشەکە: " + secretWord;
+        }
+        isRevealed = true;
+        document.getElementById('nextTurnBtn').style.display = "inline-block";
+    }
+
+    function nextTurn() {
+        turnIndex++;
+        if (turnIndex < players.length) showTurn();
+        else startTimer();
+    }
+
+    function startTimer() {
+        nextImposterPage(4);
+        let seconds = parseInt(document.getElementById('gameTime').value) || 60;
+        const display = document.getElementById('timerValue');
+        timerInterval = setInterval(() => {
+            let mins = Math.floor(seconds / 60); let secs = seconds % 60;
+            display.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            if (seconds <= 0) { clearInterval(timerInterval); showTimeout(); }
+            seconds--;
+        }, 1000);
+    }
+
+    function stopTimerAndGoToTimeout() { clearInterval(timerInterval); showTimeout(); }
+    function showTimeout() { nextImposterPage('TimeOut'); }
+
+    function finishGame() {
+        document.getElementById('finalWord').innerText = secretWord;
+        document.getElementById('finalImposters').innerText = imposters.join(" ، ");
+        nextImposterPage(5);
+    }
+
+    function updateImposterScore(winner) {
+        players.forEach(p => {
+            if (winner === 'imposters') {
+                if (imposters.includes(p.name)) { p.score += 3; globalScore += 3; }
+            } else {
+                if (!imposters.includes(p.name)) { p.score += 1; globalScore += 1; }
+            }
+        });
+        renderNames();
+        updateLobbyUI();
+        alert("خاڵەکان نوێکرانەوە!");
+    }
+
+    function resetToSetup() { nextImposterPage(2); }
+
+
+    // ================= لۆژیکی یاری بۆمبەر =================
+    const letters = ["ا", "ب", "ت", "پ", "ج", "چ", "خ", "د", "ر", "ز", "س", "ش", "ک", "گ", "ل", "م", "ن", "هـ", "و", "ی"];
+    const topics = {
+        "میوە": "ناوی میوەیەک بڵێ",
+        "سەیارە": "ناوی مارکەی سەیارەیەک بڵێ",
+        "شار": "ناوی شارێک یان وڵاتێک بڵێ",
+        "ئاژەڵ": "ناوی ئاژەڵێک بڵێ",
+        "کەلوپەل": "ناوی کەلوپەلێکی ناو ماڵ بڵێ"
+    };
+
+    let allPlayers = []; 
+    let alivePlayers = [];
+    let selectedCats = [];
+    let selectedMode = 'random';
+    let gameTimer = null;
+    let bombTimeLeft = 0;
+
+    function openBomberGameLobby() {
+        navigate('bomber-page-setup');
+        selectModeBomber('random');
+    }
+
+    function showSetupError(text) {
+        const err = document.getElementById('setup-error');
+        err.innerText = text;
+        err.style.display = 'block';
+        setTimeout(() => { err.style.display = 'none'; }, 4000);
+    }
+
+    function addPlayerBomber() {
+        const input = document.getElementById('playerNameInput');
+        const name = input.value.trim();
+        if (name) {
+            if(allPlayers.includes(name)) { showSetupError("ئەم ناوە پێشتر زیادکراوە!"); return; }
+            allPlayers.push(name);
+            renderPlayersListBomber();
+            input.value = "";
+        }
+    }
+
+    function renderPlayersListBomber() {
+        const container = document.getElementById('playersList');
+        container.innerHTML = allPlayers.map((name, idx) => `
+            <div class="name-tag">
+                <b>👤 ${name}</b>
+                <span class="remove-btn" onclick="removePlayerBomber(${idx})">×</span>
+            </div>
+        `).join('');
+    }
+
+    function removePlayerBomber(idx) {
+        allPlayers.splice(idx, 1);
+        renderPlayersListBomber();
+    }
+
+    function toggleCategoryBomber(el) {
+        const cat = el.getAttribute('data-cat');
+        if (selectedCats.includes(cat)) {
+            selectedCats = selectedCats.filter(c => c !== cat);
+            el.classList.remove('selected');
+        } else {
+            selectedCats.push(cat);
+            el.classList.add('selected');
+        }
+    }
+
+    function selectModeBomber(mode) {
+        selectedMode = mode;
+        document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('selected'));
+        document.getElementById('mode-' + mode).classList.add('selected');
+    }
+
+    function startBomberGameLogic() {
+        if (allPlayers.length < 2) { showSetupError("بۆ دەستپێکردن پێویستە لایەنی کەم ٢ یاریزان ناونووس بکەیت!"); return; }
+        if (selectedCats.length === 0) { showSetupError("تکایە لایەنی کەم یەک جۆری وشە یان بابەت هەڵبژێرە!"); return; }
+
+        alivePlayers = [...allPlayers];
+        setupBombTimer();
+        generateNewCondition(); 
+        updateArenaUI();
+        navigate('bomber-page-arena');
+    }
+
+    function setupBombTimer() {
+        if (selectedMode === 'random') {
+            bombTimeLeft = Math.floor(Math.random() * 41) + 20;
+        } else if (selectedMode === 'fixed1') {
+            bombTimeLeft = 30;
+        } else if (selectedMode === 'fixed2') {
+            bombTimeLeft = 60;
+        }
+
+        if(gameTimer) clearInterval(gameTimer);
+        
+        gameTimer = setInterval(() => {
+            bombTimeLeft--;
+            if (bombTimeLeft <= 0) {
+                clearInterval(gameTimer);
+                explodeBomb();
+            }
+        }, 1000);
+    }
+
+    function generateNewCondition() {
+        const randomCat = selectedCats[Math.floor(Math.random() * selectedCats.length)];
+        const randomLetter = letters[Math.floor(Math.random() * letters.length)];
+        const display = document.getElementById('conditionDisplay');
+        const styleType = Math.floor(Math.random() * 3);
+
+        if (randomCat === 'پیتەکان') {
+            if (styleType === 0) display.innerHTML = `وشەیەک بڵێ بە پیتی <b style="color:var(--purple-light); font-size:24px;">( ${randomLetter} )</b> دەست پێ بکات!`;
+            else if (styleType === 1) display.innerHTML = `وشەیەک بڵێ کە بە پیتی <b style="color:var(--purple-light); font-size:24px;">( ${randomLetter} )</b> کۆتایی بێت!`;
+            else display.innerHTML = `وشەیەک بڵێ کە پیتی <b style="color:var(--purple-light); font-size:24px;">( ${randomLetter} )</b> تێدا بێت!`;
+        } else {
+            const topicText = topics[randomCat];
+            if (styleType === 0) display.innerHTML = `${topicText} کە بە پیتی <b style="color:var(--purple-light); font-size:24px;">( ${randomLetter} )</b> دەست پێ بکات!`;
+            else if (styleType === 1) display.innerHTML = `${topicText} کە بە پیتی <b style="color:var(--purple-light); font-size:24px;">( ${randomLetter} )</b> کۆتایی بێت!`;
+            else display.innerHTML = `${topicText}! <br><small style="color:#888;">(بابەتی گشتی گەڕ)</small>`;
+        }
+    }
+
+    function updateArenaUI() {
+        document.getElementById('aliveCount').innerText = alivePlayers.length; 
+    }
+
+    function passBomb() {
+        generateNewCondition(); 
+        updateArenaUI();
+    }
+
+    function explodeBomb() {
+        const container = document.getElementById('mainContainer');
+        container.classList.add('shake-effect');
+        
+        setTimeout(() => {
+            container.classList.remove('shake-effect');
+            const listContainer = document.getElementById('eliminationListContainer');
+            document.getElementById('explosionTitle').innerHTML = "بۆمبەکە تەقییەوە! <br><span style='font-size:15px; color:#aaa;'>کلیک لەسەر ناوی ئەو کەسە بکە کە دەر دەکرێت:</span>";
+            document.getElementById('explosionActionBtn').style.display = 'none';
+
+            listContainer.innerHTML = alivePlayers.map(name => `
+                <button class="elimination-btn" onclick="eliminateSelectedPlayer('${name}')">دەرکردنی ${name}</button>
+            `).join('');
+
+            navigate('bomber-page-explosion');
+        }, 800);
+    }
+
+    function eliminateSelectedPlayer(playerName) {
+        alivePlayers = alivePlayers.filter(p => p !== playerName);
+
+        if (alivePlayers.length === 1) {
+            document.getElementById('explosionTitle').innerHTML = `🏆 براوەی کۆتایی یارییەکە: <br><b style="color:var(--gold); font-size:32px;">${alivePlayers[0]}</b>`;
+            document.getElementById('eliminationListContainer').innerHTML = '';
+            document.getElementById('explosionActionBtn').style.display = 'block';
+        } else {
+            setupBombTimer();
+            generateNewCondition();
+            updateArenaUI();
+            navigate('bomber-page-arena');
+        }
+    }
+
+    function exitBomberGame() {
+        if(gameTimer) clearInterval(gameTimer);
+        navigate('bomber-page-setup');
+    }
+
+    // ================= لۆژیکی دۆخی ئۆفلاین (Offline) =================
+    function checkOnlineStatus() {
+        const badge = document.getElementById('offlineBadge');
+        if (navigator.onLine) {
+            badge.style.display = 'none';
+        } else {
+            badge.style.display = 'block';
+        }
+    }
+
+    window.addEventListener('online', checkOnlineStatus);
+    window.addEventListener('offline', checkOnlineStatus);
+
+    // ناونووسکردنی Service Worker بۆ کارکردنی ئۆفلاینی تەواو
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            const blobCode = `
+                const CACHE_NAME = 'royal-games-cache-v1';
+                const urlsToCache = [
+                    './',
+                    window.location.href
+                ];
+
+                self.addEventListener('install', event => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then(cache => {
+                            return cache.addAll(urlsToCache);
+                        })
+                    );
+                });
+
+                self.addEventListener('fetch', event => {
+                    event.respondWith(
+                        caches.match(event.request).then(response => {
+                            return response || fetch(event.request);
+                        })
+                    );
+                });
+            `;
+
+            const blob = new Blob([blobCode], { type: 'application/javascript' });
+            const workerUrl = URL.createObjectURL(blob);
+
+            navigator.serviceWorker.register(workerUrl)
+                .then(reg => console.log('یارییەکە ئامادەیە بۆ دۆخی ئۆفلاین!'))
+                .catch(err => console.log('کێشەیەک هەیە لە چالاککردنی ئۆفلاین:', err));
+        });
+    }
+
+    window.onload = function() {
+        globalScore = 0;
+        updateLobbyUI();
+        checkOnlineStatus();
+        navigate('page-register');
+    }
+</script>
+</body>
+</html>
